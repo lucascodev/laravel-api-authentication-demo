@@ -1,6 +1,21 @@
-# API REST Laravel
+# Laravel RESTful API Demo
 
-REST API for user and product management built with Laravel 11, PostgreSQL, and Laravel Sanctum authentication.
+> API RESTful desenvolvida com Laravel para demonstração de boas práticas, arquitetura limpa, autenticação stateless, e documentação completa OpenAPI/Swagger.
+
+REST API for user and product management built with Laravel 11, PostgreSQL, and Laravel Sanctum authentication. This project showcases modern PHP development practices, clean code principles, and professional API design patterns.
+
+## Key Features
+
+- ✅ **RESTful API Design** with proper HTTP methods and status codes
+- ✅ **UUID Primary Keys** for enhanced security and scalability
+- ✅ **Bearer Token Authentication** using Laravel Sanctum
+- ✅ **OpenAPI 3.0 Documentation** with Swagger UI and ReDoc
+- ✅ **Form Request Validation** with custom error responses
+- ✅ **API Resources** for consistent JSON serialization
+- ✅ **Authorization Policies** (owner-only operations)
+- ✅ **Pagination & Filtering** on list endpoints
+- ✅ **Feature Tests** with PHPUnit
+- ✅ **Clean Code** following SOLID principles
 
 ## Tech Stack
 
@@ -225,3 +240,13 @@ tests/
 - **Pagination** on list endpoints with configurable `per_page` parameter
 - **Filters** via query parameters (`name`, `email`) using `ilike` for case-insensitive search
 - **Custom exception handling** for consistent JSON error responses (401, 404, 405)
+- **UUID Primary Keys** instead of auto-increment integers for better security
+- **Schema References** in OpenAPI documentation for DRY principles
+
+## Contributing
+
+This is a personal portfolio project, but suggestions and feedback are welcome!
+
+## License
+
+This project is open-source and available under the [MIT License](LICENSE).
