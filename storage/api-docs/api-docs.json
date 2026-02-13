@@ -51,14 +51,14 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Login successful",
+                        "description": "login-successful",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "example": "Login successful."
+                                            "example": "login-successful"
                                         },
                                         "access_token": {
                                             "type": "string"
@@ -70,7 +70,8 @@
                                         "user": {
                                             "properties": {
                                                 "id": {
-                                                    "type": "integer"
+                                                    "type": "string",
+                                                    "format": "uuid"
                                                 },
                                                 "name": {
                                                     "type": "string"
@@ -88,7 +89,7 @@
                         }
                     },
                     "422": {
-                        "description": "Invalid credentials"
+                        "description": "invalid-credentials"
                     }
                 }
             }
@@ -103,14 +104,14 @@
                 "operationId": "28d48c13fca984400ac8de99f54ee13a",
                 "responses": {
                     "200": {
-                        "description": "Logout successful",
+                        "description": "logout-successful",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "example": "Logout successful."
+                                            "example": "logout-successful"
                                         }
                                     },
                                     "type": "object"
@@ -119,7 +120,7 @@
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated"
+                        "description": "unauthenticated"
                     }
                 },
                 "security": [
@@ -135,7 +136,7 @@
                     "Products"
                 ],
                 "summary": "List products",
-                "description": "Returns a paginated list of products with optional filters (Protected Route)",
+                "description": "Returns a paginated list of products. Admins see all products, regular users see only their own (Protected Route)",
                 "operationId": "080f057905dc32d2f11065d606dc4cd6",
                 "parameters": [
                     {
@@ -170,7 +171,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Paginated list of products",
+                        "description": "paginated-list-of-products",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -194,7 +195,7 @@
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated"
+                        "description": "unauthenticated"
                     }
                 },
                 "security": [
@@ -242,7 +243,7 @@
                 },
                 "responses": {
                     "201": {
-                        "description": "Product created successfully",
+                        "description": "product-created-successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -257,10 +258,10 @@
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated"
+                        "description": "unauthenticated"
                     },
                     "422": {
-                        "description": "Invalid data"
+                        "description": "invalid-data"
                     }
                 },
                 "security": [
@@ -285,13 +286,14 @@
                         "description": "Product ID",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Product details",
+                        "description": "product-details",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -306,10 +308,13 @@
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated"
+                        "description": "unauthenticated"
+                    },
+                    "403": {
+                        "description": "insufficient-permissions"
                     },
                     "404": {
-                        "description": "Product not found"
+                        "description": "resource-not-found"
                     }
                 },
                 "security": [
@@ -323,7 +328,7 @@
                     "Products"
                 ],
                 "summary": "Update product",
-                "description": "Updates an existing product. Only the product owner can update it (Protected Route)",
+                "description": "Updates an existing product. Regular users can only update their own products, admins can update any (Protected Route)",
                 "operationId": "2ce632b9d1c0c445557821d09add7ec2",
                 "parameters": [
                     {
@@ -332,7 +337,8 @@
                         "description": "Product ID",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
@@ -363,7 +369,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Product updated successfully",
+                        "description": "product-updated-successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -378,16 +384,16 @@
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated"
+                        "description": "unauthenticated"
                     },
                     "403": {
-                        "description": "Forbidden"
+                        "description": "insufficient-permissions"
                     },
                     "404": {
-                        "description": "Product not found"
+                        "description": "resource-not-found"
                     },
                     "422": {
-                        "description": "Invalid data"
+                        "description": "invalid-data"
                     }
                 },
                 "security": [
@@ -401,7 +407,7 @@
                     "Products"
                 ],
                 "summary": "Delete product",
-                "description": "Deletes a product. Only the product owner can delete it (Protected Route)",
+                "description": "Deletes a product. Regular users can only delete their own products, admins can delete any (Protected Route)",
                 "operationId": "76bb7dc4ab3fc3233d5b33ef58e95d7d",
                 "parameters": [
                     {
@@ -410,20 +416,21 @@
                         "description": "Product ID",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "type": "string",
+                            "format": "uuid"
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Product deleted successfully",
+                        "description": "product-deleted-successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "example": "Product deleted successfully."
+                                            "example": "product-deleted-successfully"
                                         }
                                     },
                                     "type": "object"
@@ -432,13 +439,13 @@
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated"
+                        "description": "unauthenticated"
                     },
                     "403": {
-                        "description": "Forbidden"
+                        "description": "insufficient-permissions"
                     },
                     "404": {
-                        "description": "Product not found"
+                        "description": "resource-not-found"
                     }
                 },
                 "security": [
@@ -498,7 +505,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Paginated list of users",
+                        "description": "paginated-list-of-users",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -544,8 +551,9 @@
             "ProductResource": {
                 "properties": {
                     "id": {
-                        "type": "integer",
-                        "example": 1
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "9e4e2c1a-3b4d-4f5e-8a6b-7c8d9e0f1a2b"
                     },
                     "name": {
                         "type": "string",
@@ -563,7 +571,8 @@
                     "user": {
                         "properties": {
                             "id": {
-                                "type": "integer"
+                                "type": "string",
+                                "format": "uuid"
                             },
                             "name": {
                                 "type": "string"
@@ -581,8 +590,9 @@
             "UserResource": {
                 "properties": {
                     "id": {
-                        "type": "integer",
-                        "example": 1
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "9e4e2c1a-3b4d-4f5e-8a6b-7c8d9e0f1a2b"
                     },
                     "name": {
                         "type": "string",
