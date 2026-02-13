@@ -60,6 +60,7 @@ class UserController extends Controller
     {
         $query = User::query();
 
+        // 'ilike' is PostgreSQL-specific for case-insensitive matching
         if ($request->filled('name')) {
             $query->where('name', 'ilike', "%{$request->name}%");
         }

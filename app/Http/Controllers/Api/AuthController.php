@@ -56,6 +56,7 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
+            // Always attribute the error to 'email' to prevent user enumeration
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);

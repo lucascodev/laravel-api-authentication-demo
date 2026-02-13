@@ -64,6 +64,7 @@ class ProductController extends Controller
     {
         $query = Product::with('user');
 
+        // 'ilike' is PostgreSQL-specific for case-insensitive matching
         if ($request->filled('name')) {
             $query->where('name', 'ilike', "%{$request->name}%");
         }
