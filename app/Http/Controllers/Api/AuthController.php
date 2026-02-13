@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Resources\User\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
@@ -36,15 +37,6 @@ class AuthController extends Controller
                         new OA\Property(property: "message", type: "string", example: "login-successful"),
                         new OA\Property(property: "access_token", type: "string"),
                         new OA\Property(property: "token_type", type: "string", example: "Bearer"),
-                        new OA\Property(
-                            property: "user",
-                            type: "object",
-                            properties: [
-                                new OA\Property(property: "id", type: "string", format: "uuid"),
-                                new OA\Property(property: "name", type: "string"),
-                                new OA\Property(property: "email", type: "string"),
-                            ]
-                        ),
                     ]
                 )
             ),
@@ -68,12 +60,31 @@ class AuthController extends Controller
             'message' => 'login-successful',
             'access_token' => $token,
             'token_type' => 'Bearer',
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-            ],
         ], 200);
+    }
+
+    #[OA\Get(
+        path: "/auth/me",
+        tags: ["Auth"],
+        summary: "Authenticated user",
+        description: "Returns the authenticated user data",
+        security: [["bearerAuth" => []]],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: "authenticated-user-data",
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: "data", ref: "#/components/schemas/UserResource"),
+                    ]
+                )
+            ),
+            new OA\Response(response: 401, description: "unauthenticated"),
+        ]
+    )]
+    public function me(): UserResource
+    {
+        return new UserResource(auth()->user());
     }
 
     #[OA\Post(

@@ -142,6 +142,7 @@ This project uses **Spatie Laravel Permission** for role-based access control (R
 
 | Method | Endpoint           | Description                               | Required Permission     |
 | ------ | ------------------ | ----------------------------------------- | ----------------------- |
+| GET    | /api/auth/me       | Get authenticated user data               | Authenticated user      |
 | POST   | /api/logout        | Revoke current token                      | Authenticated user      |
 | GET    | /api/products      | List products (paginated, scoped by role) | view-own/any-products   |
 | GET    | /api/products/{id} | Show a product                            | view-own/any-products   |
