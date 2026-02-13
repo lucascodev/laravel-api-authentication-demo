@@ -27,7 +27,7 @@ class UserController extends Controller
         responses: [
             new OA\Response(
                 response: 200,
-                description: "Paginated list of users",
+                description: "paginated-list-of-users",
                 content: new OA\JsonContent(
                     properties: [
                         new OA\Property(property: "data", type: "array", items: new OA\Items(ref: self::USER_SCHEMA_REF)),

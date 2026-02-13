@@ -30,10 +30,10 @@ class AuthController extends Controller
         responses: [
             new OA\Response(
                 response: 200,
-                description: "Login successful",
+                description: "login-successful",
                 content: new OA\JsonContent(
                     properties: [
-                        new OA\Property(property: "message", type: "string", example: "Login successful."),
+                        new OA\Property(property: "message", type: "string", example: "login-successful"),
                         new OA\Property(property: "access_token", type: "string"),
                         new OA\Property(property: "token_type", type: "string", example: "Bearer"),
                         new OA\Property(
@@ -48,7 +48,7 @@ class AuthController extends Controller
                     ]
                 )
             ),
-            new OA\Response(response: 422, description: "Invalid credentials"),
+            new OA\Response(response: 422, description: "invalid-credentials"),
         ]
     )]
     public function login(LoginRequest $request): JsonResponse
@@ -65,7 +65,7 @@ class AuthController extends Controller
         $token = $user->createToken('api-token')->plainTextToken;
 
         return response()->json([
-            'message' => 'Login successful.',
+            'message' => 'login-successful',
             'access_token' => $token,
             'token_type' => 'Bearer',
             'user' => [
@@ -85,14 +85,14 @@ class AuthController extends Controller
         responses: [
             new OA\Response(
                 response: 200,
-                description: "Logout successful",
+                description: "logout-successful",
                 content: new OA\JsonContent(
                     properties: [
-                        new OA\Property(property: "message", type: "string", example: "Logout successful."),
+                        new OA\Property(property: "message", type: "string", example: "logout-successful"),
                     ]
                 )
             ),
-            new OA\Response(response: 401, description: "Unauthenticated"),
+            new OA\Response(response: 401, description: "unauthenticated"),
         ]
     )]
     public function logout(): JsonResponse
@@ -100,7 +100,7 @@ class AuthController extends Controller
         auth()->user()->currentAccessToken()->delete();
 
         return response()->json([
-            'message' => 'Logout successful.',
+            'message' => 'logout-successful',
         ], 200);
     }
 }
