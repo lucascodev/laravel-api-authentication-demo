@@ -9,10 +9,11 @@ REST API for user and product management built with Laravel 11, PostgreSQL, and 
 - ✅ **RESTful API Design** with proper HTTP methods and status codes
 - ✅ **UUID Primary Keys** for enhanced security and scalability
 - ✅ **Bearer Token Authentication** using Laravel Sanctum
+- ✅ **Role-Based Access Control (RBAC)** with Spatie Laravel Permission
 - ✅ **OpenAPI 3.0 Documentation** with Swagger UI and ReDoc
 - ✅ **Form Request Validation** with custom error responses
 - ✅ **API Resources** for consistent JSON serialization
-- ✅ **Authorization Policies** (owner-only operations)
+- ✅ **Authorization Policies** (role and ownership-based)
 - ✅ **Pagination & Filtering** on list endpoints
 - ✅ **Feature Tests** with PHPUnit
 - ✅ **Clean Code** following SOLID principles
@@ -23,6 +24,7 @@ REST API for user and product management built with Laravel 11, PostgreSQL, and 
 - **Laravel** 11
 - **PostgreSQL** 16
 - **Laravel Sanctum** 4 (Bearer Token authentication)
+- **Spatie Laravel Permission** 6 (RBAC - Roles and Permissions)
 - **L5 Swagger** (OpenAPI documentation)
 - **PHPUnit** 11 (Feature tests)
 - **Docker** (database container)
@@ -78,16 +80,16 @@ This starts a PostgreSQL 16 container on port **5433**.
 
 ```bash
 php artisan migrate
-php artisan db:seed --class=UserSeeder
+php artisan db:seed
 ```
 
-The seeder creates 3 users for testing:
+The seeder creates 3 users with different roles for testing:
 
-| Email             | Password    |
-| ----------------- | ----------- |
-| admin@example.com | password123 |
-| john@example.com  | password123 |
-| jane@example.com  | password123 |
+| Email             | Password    | Role  | Permissions                                          |
+| ----------------- | ----------- | ----- | ---------------------------------------------------- |
+| admin@example.com | password123 | admin | Can view/create/update/delete all products and users |
+| john@example.com  | password123 | user  | Can only manage their own products                   |
+| jane@example.com  | password123 | user  | Can only manage their own products                   |
 
 ### 6. Start the server
 
@@ -96,6 +98,34 @@ php artisan serve
 ```
 
 The API will be available at `http://localhost:8000/api`.
+
+## Roles & Permissions
+
+This project uses **Spatie Laravel Permission** for role-based access control (RBAC).
+
+### Roles
+
+- **admin**: Full access to all resources
+- **user**: Limited access to own resources only
+
+### Permissions
+
+| Permission            | Description              | Roles       |
+| --------------------- | ------------------------ | ----------- |
+| `view-any-products`   | View all products        | admin       |
+| `view-own-products`   | View only own products   | user, admin |
+| `create-products`     | Create new products      | user, admin |
+| `update-any-products` | Update any product       | admin       |
+| `update-own-products` | Update only own products | user, admin |
+| `delete-any-products` | Delete any product       | admin       |
+| `delete-own-products` | Delete only own products | user, admin |
+
+### Authorization Logic
+
+- **Products List**: Admins see all products, regular users see only their own
+- **Product View**: Admins can view any product, users can only view their own
+- **Product Update/Delete**: Admins can modify any product, users can only modify their own
+- **Users List**: Public route (no authentication required)
 
 ## API Endpoints
 
@@ -108,14 +138,14 @@ The API will be available at `http://localhost:8000/api`.
 
 ### Protected (requires Bearer Token)
 
-| Method | Endpoint           | Description                   |
-| ------ | ------------------ | ----------------------------- |
-| POST   | /api/logout        | Revoke current token          |
-| GET    | /api/products      | List products (paginated)     |
-| GET    | /api/products/{id} | Show a product                |
-| POST   | /api/products      | Create a product              |
-| PUT    | /api/products/{id} | Update a product (owner only) |
-| DELETE | /api/products/{id} | Delete a product (owner only) |
+| Method | Endpoint           | Description                               | Required Permission     |
+| ------ | ------------------ | ----------------------------------------- | ----------------------- |
+| POST   | /api/logout        | Revoke current token                      | Authenticated user      |
+| GET    | /api/products      | List products (paginated, scoped by role) | view-own/any-products   |
+| GET    | /api/products/{id} | Show a product                            | view-own/any-products   |
+| POST   | /api/products      | Create a product                          | create-products         |
+| PUT    | /api/products/{id} | Update a product (owner or admin)         | update-own/any-products |
+| DELETE | /api/products/{id} | Delete a product (owner or admin)         | delete-own/any-products |
 
 ### Authentication
 
@@ -217,8 +247,10 @@ app/
 │   │       ├── StoreProductRequest.php
 │   │       └── UpdateProductRequest.php
 │   └── Resources/
-│       ├── UserResource.php
-│       └── ProductResource.php
+│       ├── User/
+│       │   └── UserResource.php
+│       └── Product/
+│           └── ProductResource.php
 ├── Models/
 │   ├── User.php
 │   └── Product.php
@@ -236,12 +268,14 @@ tests/
 
 - **Form Requests** for input validation, keeping controllers clean
 - **API Resources** for consistent JSON response formatting
-- **Owner authorization** on product update/delete (returns 403 if not the owner)
+- **Spatie Laravel Permission** for role-based access control (RBAC)
+- **Role and ownership-based authorization** - admins can access all resources, users only their own
 - **Pagination** on list endpoints with configurable `per_page` parameter
 - **Filters** via query parameters (`name`, `email`) using `ilike` for case-insensitive search
-- **Custom exception handling** for consistent JSON error responses (401, 404, 405)
-- **UUID Primary Keys** instead of auto-increment integers for better security
+- **Custom exception handling** for consistent JSON error responses (401, 403, 404, 405)
+- **UUID Primary Keys** instead of auto-increment integers for better security and scalability
 - **Schema References** in OpenAPI documentation for DRY principles
+- **Middleware aliases** for permission and role checks on routes
 
 ## Contributing
 
