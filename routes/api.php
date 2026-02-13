@@ -16,6 +16,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
 Route::fallback(function () {
     return response()->json([
-        'message' => 'Route not found.',
+        'message' => 'route-not-found',
     ], 404);
 });
