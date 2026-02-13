@@ -9,28 +9,31 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => 'admin@example.com'],
             [
                 'name' => 'Admin User',
                 'password' => 'password123',
             ]
         );
+        $admin->assignRole('admin');
 
-        User::updateOrCreate(
+        $john = User::updateOrCreate(
             ['email' => 'john@example.com'],
             [
                 'name' => 'John Doe',
                 'password' => 'password123',
             ]
         );
+        $john->assignRole('user');
 
-        User::updateOrCreate(
+        $jane = User::updateOrCreate(
             ['email' => 'jane@example.com'],
             [
                 'name' => 'Jane Smith',
                 'password' => 'password123',
             ]
         );
+        $jane->assignRole('user');
     }
 }
