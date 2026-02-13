@@ -17,17 +17,17 @@ class ProductController extends Controller
     private const PRODUCT_SCHEMA_REF = '#/components/schemas/ProductResource';
     private const PRODUCT_PATH_ID = '/products/{id}';
     private const TAG = 'Products';
-    private const UNAUTHENTICATED = 'Unauthenticated';
-    private const FORBIDDEN = 'Forbidden';
-    private const NOT_FOUND = 'Product not found';
-    private const INVALID_DATA = 'Invalid data';
+    private const UNAUTHENTICATED = 'unauthenticated';
+    private const INSUFFICIENT_PERMISSIONS = 'insufficient-permissions';
+    private const NOT_FOUND = 'resource-not-found';
+    private const INVALID_DATA = 'invalid-data';
     private const PRODUCT_ID_DESCRIPTION = 'Product ID';
 
     #[OA\Get(
         path: "/products",
         tags: [self::TAG],
         summary: "List products",
-        description: "Returns a paginated list of products with optional filters (Protected Route)",
+        description: "Returns a paginated list of products. Admins see all products, regular users see only their own (Protected Route)",
         security: [["bearerAuth" => []]],
         parameters: [
             new OA\Parameter(name: "name", in: "query", required: false, description: "Filter by name (partial match)", schema: new OA\Schema(type: "string")),
@@ -37,7 +37,7 @@ class ProductController extends Controller
         responses: [
             new OA\Response(
                 response: 200,
-                description: "Paginated list of products",
+                description: "paginated-list-of-products",
                 content: new OA\JsonContent(
                     properties: [
                         new OA\Property(property: "data", type: "array", items: new OA\Items(ref: self::PRODUCT_SCHEMA_REF)),
@@ -52,6 +52,10 @@ class ProductController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $query = Product::with('user');
+
+        if (!auth()->user()->hasPermissionTo('view-any-products')) {
+            $query->where('user_id', auth()->id());
+        }
 
         // 'ilike' is PostgreSQL-specific for case-insensitive matching
         if ($request->filled('name')) {
@@ -75,7 +79,7 @@ class ProductController extends Controller
         responses: [
             new OA\Response(
                 response: 200,
-                description: "Product details",
+                description: "product-details",
                 content: new OA\JsonContent(
                     properties: [
                         new OA\Property(property: "data", ref: self::PRODUCT_SCHEMA_REF),
@@ -83,11 +87,18 @@ class ProductController extends Controller
                 )
             ),
             new OA\Response(response: 401, description: self::UNAUTHENTICATED),
+            new OA\Response(response: 403, description: self::INSUFFICIENT_PERMISSIONS),
             new OA\Response(response: 404, description: self::NOT_FOUND),
         ]
     )]
-    public function show(Product $product): ProductResource
+    public function show(Product $product): ProductResource|JsonResponse
     {
+        if (!auth()->user()->hasPermissionTo('view-any-products') && $product->user_id !== auth()->id()) {
+            return response()->json([
+                'message' => self::INSUFFICIENT_PERMISSIONS,
+            ], 403);
+        }
+
         return new ProductResource($product->load('user'));
     }
 
@@ -111,7 +122,7 @@ class ProductController extends Controller
         responses: [
             new OA\Response(
                 response: 201,
-                description: "Product created successfully",
+                description: "product-created-successfully",
                 content: new OA\JsonContent(
                     properties: [
                         new OA\Property(property: "data", ref: self::PRODUCT_SCHEMA_REF),
@@ -140,7 +151,7 @@ class ProductController extends Controller
         path: self::PRODUCT_PATH_ID,
         tags: [self::TAG],
         summary: "Update product",
-        description: "Updates an existing product. Only the product owner can update it (Protected Route)",
+        description: "Updates an existing product. Regular users can only update their own products, admins can update any (Protected Route)",
         security: [["bearerAuth" => []]],
         parameters: [
             new OA\Parameter(name: "id", in: "path", required: true, description: self::PRODUCT_ID_DESCRIPTION, schema: new OA\Schema(type: "string", format: "uuid")),
@@ -158,7 +169,7 @@ class ProductController extends Controller
         responses: [
             new OA\Response(
                 response: 200,
-                description: "Product updated successfully",
+                description: "product-updated-successfully",
                 content: new OA\JsonContent(
                     properties: [
                         new OA\Property(property: "data", ref: self::PRODUCT_SCHEMA_REF),
@@ -166,16 +177,16 @@ class ProductController extends Controller
                 )
             ),
             new OA\Response(response: 401, description: self::UNAUTHENTICATED),
-            new OA\Response(response: 403, description: self::FORBIDDEN),
+            new OA\Response(response: 403, description: self::INSUFFICIENT_PERMISSIONS),
             new OA\Response(response: 404, description: self::NOT_FOUND),
             new OA\Response(response: 422, description: self::INVALID_DATA),
         ]
     )]
     public function update(UpdateProductRequest $request, Product $product): JsonResponse
     {
-        if ($product->user_id !== auth()->id()) {
+        if (!auth()->user()->hasPermissionTo('update-any-products') && $product->user_id !== auth()->id()) {
             return response()->json([
-                'message' => 'You are not allowed to update this product.',
+                'message' => self::INSUFFICIENT_PERMISSIONS,
             ], 403);
         }
 
@@ -190,7 +201,7 @@ class ProductController extends Controller
         path: self::PRODUCT_PATH_ID,
         tags: [self::TAG],
         summary: "Delete product",
-        description: "Deletes a product. Only the product owner can delete it (Protected Route)",
+        description: "Deletes a product. Regular users can only delete their own products, admins can delete any (Protected Route)",
         security: [["bearerAuth" => []]],
         parameters: [
             new OA\Parameter(name: "id", in: "path", required: true, description: self::PRODUCT_ID_DESCRIPTION, schema: new OA\Schema(type: "string", format: "uuid")),
@@ -198,30 +209,30 @@ class ProductController extends Controller
         responses: [
             new OA\Response(
                 response: 200,
-                description: "Product deleted successfully",
+                description: "product-deleted-successfully",
                 content: new OA\JsonContent(
                     properties: [
-                        new OA\Property(property: "message", type: "string", example: "Product deleted successfully."),
+                        new OA\Property(property: "message", type: "string", example: "product-deleted-successfully"),
                     ]
                 )
             ),
             new OA\Response(response: 401, description: self::UNAUTHENTICATED),
-            new OA\Response(response: 403, description: self::FORBIDDEN),
+            new OA\Response(response: 403, description: self::INSUFFICIENT_PERMISSIONS),
             new OA\Response(response: 404, description: self::NOT_FOUND),
         ]
     )]
     public function destroy(Product $product): JsonResponse
     {
-        if ($product->user_id !== auth()->id()) {
+        if (!auth()->user()->hasPermissionTo('delete-any-products') && $product->user_id !== auth()->id()) {
             return response()->json([
-                'message' => 'You are not allowed to delete this product.',
+                'message' => self::INSUFFICIENT_PERMISSIONS,
             ], 403);
         }
 
         $product->delete();
 
         return response()->json([
-            'message' => 'Product deleted successfully.',
+            'message' => 'product-deleted-successfully',
         ]);
     }
 }
