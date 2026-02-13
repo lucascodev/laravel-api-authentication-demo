@@ -40,7 +40,7 @@ class AuthController extends Controller
                             property: "user",
                             type: "object",
                             properties: [
-                                new OA\Property(property: "id", type: "integer"),
+                                new OA\Property(property: "id", type: "string", format: "uuid"),
                                 new OA\Property(property: "name", type: "string"),
                                 new OA\Property(property: "email", type: "string"),
                             ]

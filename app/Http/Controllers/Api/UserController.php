@@ -11,6 +11,8 @@ use OpenApi\Attributes as OA;
 
 class UserController extends Controller
 {
+    private const USER_SCHEMA_REF = '#/components/schemas/UserResource';
+
     #[OA\Get(
         path: "/users",
         tags: ["Users"],
@@ -28,18 +30,7 @@ class UserController extends Controller
                 description: "Paginated list of users",
                 content: new OA\JsonContent(
                     properties: [
-                        new OA\Property(
-                            property: "data",
-                            type: "array",
-                            items: new OA\Items(
-                                properties: [
-                                    new OA\Property(property: "id", type: "integer"),
-                                    new OA\Property(property: "name", type: "string"),
-                                    new OA\Property(property: "email", type: "string"),
-                                    new OA\Property(property: "created_at", type: "string", format: "date-time"),
-                                ]
-                            )
-                        ),
+                        new OA\Property(property: "data", type: "array", items: new OA\Items(ref: self::USER_SCHEMA_REF)),
                         new OA\Property(property: "links", type: "object"),
                         new OA\Property(
                             property: "meta",

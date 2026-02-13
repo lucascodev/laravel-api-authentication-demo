@@ -14,9 +14,18 @@ use OpenApi\Attributes as OA;
 
 class ProductController extends Controller
 {
+    private const PRODUCT_SCHEMA_REF = '#/components/schemas/ProductResource';
+    private const PRODUCT_PATH_ID = '/products/{id}';
+    private const TAG = 'Products';
+    private const UNAUTHENTICATED = 'Unauthenticated';
+    private const FORBIDDEN = 'Forbidden';
+    private const NOT_FOUND = 'Product not found';
+    private const INVALID_DATA = 'Invalid data';
+    private const PRODUCT_ID_DESCRIPTION = 'Product ID';
+
     #[OA\Get(
         path: "/products",
-        tags: ["Products"],
+        tags: [self::TAG],
         summary: "List products",
         description: "Returns a paginated list of products with optional filters (Protected Route)",
         security: [["bearerAuth" => []]],
@@ -31,33 +40,13 @@ class ProductController extends Controller
                 description: "Paginated list of products",
                 content: new OA\JsonContent(
                     properties: [
-                        new OA\Property(
-                            property: "data",
-                            type: "array",
-                            items: new OA\Items(
-                                properties: [
-                                    new OA\Property(property: "id", type: "integer"),
-                                    new OA\Property(property: "name", type: "string"),
-                                    new OA\Property(property: "value", type: "number"),
-                                    new OA\Property(property: "description", type: "string"),
-                                    new OA\Property(
-                                        property: "user",
-                                        type: "object",
-                                        properties: [
-                                            new OA\Property(property: "id", type: "integer"),
-                                            new OA\Property(property: "name", type: "string"),
-                                        ]
-                                    ),
-                                    new OA\Property(property: "created_at", type: "string"),
-                                ]
-                            )
-                        ),
+                        new OA\Property(property: "data", type: "array", items: new OA\Items(ref: self::PRODUCT_SCHEMA_REF)),
                         new OA\Property(property: "links", type: "object"),
                         new OA\Property(property: "meta", type: "object"),
                     ]
                 )
             ),
-            new OA\Response(response: 401, description: "Unauthenticated"),
+            new OA\Response(response: 401, description: self::UNAUTHENTICATED),
         ]
     )]
     public function index(Request $request): AnonymousResourceCollection
@@ -75,13 +64,13 @@ class ProductController extends Controller
     }
 
     #[OA\Get(
-        path: "/products/{id}",
-        tags: ["Products"],
+        path: self::PRODUCT_PATH_ID,
+        tags: [self::TAG],
         summary: "Show product",
         description: "Returns a specific product by ID (Protected Route)",
         security: [["bearerAuth" => []]],
         parameters: [
-            new OA\Parameter(name: "id", in: "path", required: true, description: "Product ID", schema: new OA\Schema(type: "integer")),
+            new OA\Parameter(name: "id", in: "path", required: true, description: self::PRODUCT_ID_DESCRIPTION, schema: new OA\Schema(type: "string", format: "uuid")),
         ],
         responses: [
             new OA\Response(
@@ -89,30 +78,12 @@ class ProductController extends Controller
                 description: "Product details",
                 content: new OA\JsonContent(
                     properties: [
-                        new OA\Property(
-                            property: "data",
-                            type: "object",
-                            properties: [
-                                new OA\Property(property: "id", type: "integer"),
-                                new OA\Property(property: "name", type: "string"),
-                                new OA\Property(property: "value", type: "number"),
-                                new OA\Property(property: "description", type: "string"),
-                                new OA\Property(
-                                    property: "user",
-                                    type: "object",
-                                    properties: [
-                                        new OA\Property(property: "id", type: "integer"),
-                                        new OA\Property(property: "name", type: "string"),
-                                    ]
-                                ),
-                                new OA\Property(property: "created_at", type: "string"),
-                            ]
-                        ),
+                        new OA\Property(property: "data", ref: self::PRODUCT_SCHEMA_REF),
                     ]
                 )
             ),
-            new OA\Response(response: 401, description: "Unauthenticated"),
-            new OA\Response(response: 404, description: "Product not found"),
+            new OA\Response(response: 401, description: self::UNAUTHENTICATED),
+            new OA\Response(response: 404, description: self::NOT_FOUND),
         ]
     )]
     public function show(Product $product): ProductResource
@@ -122,7 +93,7 @@ class ProductController extends Controller
 
     #[OA\Post(
         path: "/products",
-        tags: ["Products"],
+        tags: [self::TAG],
         summary: "Create product",
         description: "Allows the creation of new products (Protected Route)",
         security: [["bearerAuth" => []]],
@@ -143,30 +114,12 @@ class ProductController extends Controller
                 description: "Product created successfully",
                 content: new OA\JsonContent(
                     properties: [
-                        new OA\Property(
-                            property: "data",
-                            type: "object",
-                            properties: [
-                                new OA\Property(property: "id", type: "integer"),
-                                new OA\Property(property: "name", type: "string"),
-                                new OA\Property(property: "value", type: "number"),
-                                new OA\Property(property: "description", type: "string"),
-                                new OA\Property(
-                                    property: "user",
-                                    type: "object",
-                                    properties: [
-                                        new OA\Property(property: "id", type: "integer"),
-                                        new OA\Property(property: "name", type: "string"),
-                                    ]
-                                ),
-                                new OA\Property(property: "created_at", type: "string"),
-                            ]
-                        ),
+                        new OA\Property(property: "data", ref: self::PRODUCT_SCHEMA_REF),
                     ]
                 )
             ),
-            new OA\Response(response: 401, description: "Unauthenticated"),
-            new OA\Response(response: 422, description: "Invalid data"),
+            new OA\Response(response: 401, description: self::UNAUTHENTICATED),
+            new OA\Response(response: 422, description: self::INVALID_DATA),
         ]
     )]
     public function store(StoreProductRequest $request): JsonResponse
@@ -184,13 +137,13 @@ class ProductController extends Controller
     }
 
     #[OA\Put(
-        path: "/products/{id}",
-        tags: ["Products"],
+        path: self::PRODUCT_PATH_ID,
+        tags: [self::TAG],
         summary: "Update product",
         description: "Updates an existing product. Only the product owner can update it (Protected Route)",
         security: [["bearerAuth" => []]],
         parameters: [
-            new OA\Parameter(name: "id", in: "path", required: true, description: "Product ID", schema: new OA\Schema(type: "integer")),
+            new OA\Parameter(name: "id", in: "path", required: true, description: self::PRODUCT_ID_DESCRIPTION, schema: new OA\Schema(type: "string", format: "uuid")),
         ],
         requestBody: new OA\RequestBody(
             required: true,
@@ -208,32 +161,14 @@ class ProductController extends Controller
                 description: "Product updated successfully",
                 content: new OA\JsonContent(
                     properties: [
-                        new OA\Property(
-                            property: "data",
-                            type: "object",
-                            properties: [
-                                new OA\Property(property: "id", type: "integer"),
-                                new OA\Property(property: "name", type: "string"),
-                                new OA\Property(property: "value", type: "number"),
-                                new OA\Property(property: "description", type: "string"),
-                                new OA\Property(
-                                    property: "user",
-                                    type: "object",
-                                    properties: [
-                                        new OA\Property(property: "id", type: "integer"),
-                                        new OA\Property(property: "name", type: "string"),
-                                    ]
-                                ),
-                                new OA\Property(property: "created_at", type: "string"),
-                            ]
-                        ),
+                        new OA\Property(property: "data", ref: self::PRODUCT_SCHEMA_REF),
                     ]
                 )
             ),
-            new OA\Response(response: 401, description: "Unauthenticated"),
-            new OA\Response(response: 403, description: "Forbidden"),
-            new OA\Response(response: 404, description: "Product not found"),
-            new OA\Response(response: 422, description: "Invalid data"),
+            new OA\Response(response: 401, description: self::UNAUTHENTICATED),
+            new OA\Response(response: 403, description: self::FORBIDDEN),
+            new OA\Response(response: 404, description: self::NOT_FOUND),
+            new OA\Response(response: 422, description: self::INVALID_DATA),
         ]
     )]
     public function update(UpdateProductRequest $request, Product $product): JsonResponse
@@ -252,13 +187,13 @@ class ProductController extends Controller
     }
 
     #[OA\Delete(
-        path: "/products/{id}",
-        tags: ["Products"],
+        path: self::PRODUCT_PATH_ID,
+        tags: [self::TAG],
         summary: "Delete product",
         description: "Deletes a product. Only the product owner can delete it (Protected Route)",
         security: [["bearerAuth" => []]],
         parameters: [
-            new OA\Parameter(name: "id", in: "path", required: true, description: "Product ID", schema: new OA\Schema(type: "integer")),
+            new OA\Parameter(name: "id", in: "path", required: true, description: self::PRODUCT_ID_DESCRIPTION, schema: new OA\Schema(type: "string", format: "uuid")),
         ],
         responses: [
             new OA\Response(
@@ -270,9 +205,9 @@ class ProductController extends Controller
                     ]
                 )
             ),
-            new OA\Response(response: 401, description: "Unauthenticated"),
-            new OA\Response(response: 403, description: "Forbidden"),
-            new OA\Response(response: 404, description: "Product not found"),
+            new OA\Response(response: 401, description: self::UNAUTHENTICATED),
+            new OA\Response(response: 403, description: self::FORBIDDEN),
+            new OA\Response(response: 404, description: self::NOT_FOUND),
         ]
     )]
     public function destroy(Product $product): JsonResponse
