@@ -1,0 +1,227 @@
+# API REST Laravel
+
+REST API for user and product management built with Laravel 11, PostgreSQL, and Laravel Sanctum authentication.
+
+## Tech Stack
+
+- **PHP** 8.3
+- **Laravel** 11
+- **PostgreSQL** 16
+- **Laravel Sanctum** 4 (Bearer Token authentication)
+- **L5 Swagger** (OpenAPI documentation)
+- **PHPUnit** 11 (Feature tests)
+- **Docker** (database container)
+
+## Requirements
+
+- PHP >= 8.3 with extensions: `pgsql`, `pdo_pgsql`, `mbstring`, `xml`, `curl`
+- Composer
+- Docker & Docker Compose
+
+## Setup
+
+### 1. Clone the repository
+
+```bash
+git clone <repository-url>
+cd api-rest-laravel
+```
+
+### 2. Install dependencies
+
+```bash
+composer install
+```
+
+### 3. Configure environment
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Update the `.env` file with the database settings:
+
+```dotenv
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5433
+DB_DATABASE=laravel
+DB_USERNAME=laravel
+DB_PASSWORD=laravel
+```
+
+### 4. Start the database
+
+```bash
+docker compose up -d
+```
+
+This starts a PostgreSQL 16 container on port **5433**.
+
+### 5. Run migrations and seeders
+
+```bash
+php artisan migrate
+php artisan db:seed --class=UserSeeder
+```
+
+The seeder creates 3 users for testing:
+
+| Email             | Password    |
+| ----------------- | ----------- |
+| admin@example.com | password123 |
+| john@example.com  | password123 |
+| jane@example.com  | password123 |
+
+### 6. Start the server
+
+```bash
+php artisan serve
+```
+
+The API will be available at `http://localhost:8000/api`.
+
+## API Endpoints
+
+### Public
+
+| Method | Endpoint   | Description                              |
+| ------ | ---------- | ---------------------------------------- |
+| GET    | /api/users | List users (with filters and pagination) |
+| POST   | /api/login | Authenticate and get token               |
+
+### Protected (requires Bearer Token)
+
+| Method | Endpoint           | Description                   |
+| ------ | ------------------ | ----------------------------- |
+| POST   | /api/logout        | Revoke current token          |
+| GET    | /api/products      | List products (paginated)     |
+| GET    | /api/products/{id} | Show a product                |
+| POST   | /api/products      | Create a product              |
+| PUT    | /api/products/{id} | Update a product (owner only) |
+| DELETE | /api/products/{id} | Delete a product (owner only) |
+
+### Authentication
+
+All protected endpoints require the `Authorization` header:
+
+```
+Authorization: Bearer <token>
+```
+
+### Usage Examples
+
+**Login:**
+
+```bash
+curl -X POST http://localhost:8000/api/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "admin@example.com", "password": "password123"}'
+```
+
+**List users with filters:**
+
+```bash
+curl "http://localhost:8000/api/users?name=john&per_page=10"
+```
+
+**Create a product:**
+
+```bash
+curl -X POST http://localhost:8000/api/products \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <token>" \
+  -d '{"name": "Product One", "value": 29.99, "description": "A sample product"}'
+```
+
+**Update a product:**
+
+```bash
+curl -X PUT http://localhost:8000/api/products/1 \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <token>" \
+  -d '{"name": "Updated Product", "value": 39.99}'
+```
+
+**Delete a product:**
+
+```bash
+curl -X DELETE http://localhost:8000/api/products/1 \
+  -H "Authorization: Bearer <token>"
+```
+
+## API Documentation
+
+Generate the documentation:
+
+```bash
+php artisan l5-swagger:generate
+```
+
+- **Swagger UI**: `http://localhost:8000/api/documentation`
+- **ReDoc**: `http://localhost:8000/redoc`
+
+## Testing
+
+### Setup test database
+
+Create the `laravel_testing` database in the same PostgreSQL container:
+
+```bash
+docker exec -it laravel-postgres psql -U laravel -c "CREATE DATABASE laravel_testing;"
+```
+
+### Run tests
+
+```bash
+php artisan test
+```
+
+Or run only feature tests:
+
+```bash
+php artisan test --testsuite=Feature
+```
+
+## Project Structure
+
+```
+app/
+├── Http/
+│   ├── Controllers/
+│   │   ├── Controller.php          # Base controller (Swagger config)
+│   │   └── Api/
+│   │       ├── AuthController.php  # Login / Logout
+│   │       ├── UserController.php  # User listing
+│   │       └── ProductController.php # Product CRUD
+│   ├── Requests/
+│   │   ├── Auth/
+│   │   │   └── LoginRequest.php
+│   │   └── Product/
+│   │       ├── StoreProductRequest.php
+│   │       └── UpdateProductRequest.php
+│   └── Resources/
+│       ├── UserResource.php
+│       └── ProductResource.php
+├── Models/
+│   ├── User.php
+│   └── Product.php
+routes/
+└── api.php
+tests/
+└── Feature/
+    └── Api/
+        ├── AuthTest.php
+        ├── UserTest.php
+        └── ProductTest.php
+```
+
+## Architecture Decisions
+
+- **Form Requests** for input validation, keeping controllers clean
+- **API Resources** for consistent JSON response formatting
+- **Owner authorization** on product update/delete (returns 403 if not the owner)
+- **Pagination** on list endpoints with configurable `per_page` parameter
+- **Filters** via query parameters (`name`, `email`) using `ilike` for case-insensitive search
+- **Custom exception handling** for consistent JSON error responses (401, 404, 405)
