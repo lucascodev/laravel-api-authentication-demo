@@ -36,12 +36,12 @@
                                     "email": {
                                         "type": "string",
                                         "format": "email",
-                                        "example": "admin@example.com"
+                                        "example": "user@example.com"
                                     },
                                     "password": {
                                         "type": "string",
                                         "format": "password",
-                                        "example": "password123"
+                                        "example": "P@ssw0rd!"
                                     }
                                 },
                                 "type": "object"
@@ -596,12 +596,12 @@
                     },
                     "name": {
                         "type": "string",
-                        "example": "Admin"
+                        "example": "John Doe"
                     },
                     "email": {
                         "type": "string",
                         "format": "email",
-                        "example": "admin@example.com"
+                        "example": "user@example.com"
                     },
                     "created_at": {
                         "type": "string",

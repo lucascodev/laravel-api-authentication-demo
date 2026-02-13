@@ -10,8 +10,8 @@ use OpenApi\Attributes as OA;
     schema: "UserResource",
     properties: [
         new OA\Property(property: "id", type: "string", format: "uuid", example: "9e4e2c1a-3b4d-4f5e-8a6b-7c8d9e0f1a2b"),
-        new OA\Property(property: "name", type: "string", example: "Admin"),
-        new OA\Property(property: "email", type: "string", format: "email", example: "admin@example.com"),
+        new OA\Property(property: "name", type: "string", example: "John Doe"),
+        new OA\Property(property: "email", type: "string", format: "email", example: "user@example.com"),
         new OA\Property(property: "created_at", type: "string", format: "date-time", example: "2026-01-01 00:00:00"),
     ]
 )]

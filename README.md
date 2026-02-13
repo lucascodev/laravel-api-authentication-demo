@@ -91,6 +91,8 @@ The seeder creates 3 users with different roles for testing:
 | john@example.com  | password123 | user  | Can only manage their own products                   |
 | jane@example.com  | password123 | user  | Can only manage their own products                   |
 
+> **Warning:** These credentials are for development/testing only. Never use default passwords in production. Always change credentials and use strong passwords before deploying.
+
 ### 6. Start the server
 
 ```bash
