@@ -1,11 +1,17 @@
 {
   "$schema": "https://getcomposer.org/schema.json",
-  "name": "laravel/laravel",
+  "name": "lucascodev/laravel-api-authentication-demo",
   "type": "project",
-  "description": "The skeleton application for the Laravel framework.",
+  "description": "RESTful API Demo with Laravel 11, UUID, Sanctum Auth, OpenAPI/Swagger, and Clean Architecture",
   "keywords": [
     "laravel",
-    "framework"
+    "rest-api",
+    "api",
+    "sanctum",
+    "openapi",
+    "swagger",
+    "uuid",
+    "clean-code"
   ],
   "license": "MIT",
   "require": {

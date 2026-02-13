@@ -38,8 +38,8 @@ REST API for user and product management built with Laravel 11, PostgreSQL, and 
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
-cd api-rest-laravel
+git clone https://github.com/lucascodev/laravel-api-authentication-demo.git
+cd laravel-api-authentication-demo
 ```
 
 ### 2. Install dependencies
@@ -153,7 +153,7 @@ curl -X POST http://localhost:8000/api/products \
 **Update a product:**
 
 ```bash
-curl -X PUT http://localhost:8000/api/products/1 \
+curl -X PUT http://localhost:8000/api/products/9e4e2c1a-3b4d-4f5e-8a6b-7c8d9e0f1a2b \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <token>" \
   -d '{"name": "Updated Product", "value": 39.99}'
@@ -162,7 +162,7 @@ curl -X PUT http://localhost:8000/api/products/1 \
 **Delete a product:**
 
 ```bash
-curl -X DELETE http://localhost:8000/api/products/1 \
+curl -X DELETE http://localhost:8000/api/products/9e4e2c1a-3b4d-4f5e-8a6b-7c8d9e0f1a2b \
   -H "Authorization: Bearer <token>"
 ```
 
