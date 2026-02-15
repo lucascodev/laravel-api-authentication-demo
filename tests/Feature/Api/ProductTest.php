@@ -20,6 +20,7 @@ class ProductTest extends TestCase
     private function authenticatedUser(): array
     {
         $user = User::factory()->create();
+        $user->assignRole('user');
         $token = $user->createToken('api-token')->plainTextToken;
 
         return [$user, $token];
@@ -305,7 +306,7 @@ class ProductTest extends TestCase
             ->deleteJson(self::PRODUCTS_ROUTE . "/{$product->id}");
 
         $response->assertOk()
-            ->assertJsonFragment(['message' => 'Product deleted successfully.']);
+            ->assertJsonFragment(['message' => 'product-deleted-successfully']);
 
         $this->assertDatabaseMissing('products', ['id' => $product->id]);
     }

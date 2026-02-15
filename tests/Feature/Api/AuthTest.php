@@ -36,16 +36,13 @@ class AuthTest extends TestCase
                 'message',
                 'access_token',
                 'token_type',
-                'user' => ['id', 'name', 'email'],
             ])
             ->assertJsonFragment([
+                'message' => 'login-successful',
                 'token_type' => 'Bearer',
-                'user' => [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                ],
             ]);
+
+        $this->assertNotEmpty($response->json('access_token'));
     }
 
     public function test_should_fail_with_invalid_email(): void
@@ -125,7 +122,7 @@ class AuthTest extends TestCase
             ->postJson(self::LOGOUT_ROUTE);
 
         $response->assertOk()
-            ->assertJsonFragment(['message' => 'Logout successful.']);
+            ->assertJsonFragment(['message' => 'logout-successful']);
 
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
